@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+data/*.tmp
+data/*.bak
+data/dishes.json
+tests/_tmp/

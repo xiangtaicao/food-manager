@@ -3,8 +3,8 @@
 =============
 职责：和用户对话 —— 打印菜单、读取输入、把结果画成表格。
 常规读写文件它不碰：保存动作由 main.py 把 storage.save_dishes 当作参数传进来
-（「依赖注入」）。唯一例外是「导出 CSV / 网页报表」—— 那是用户当场要求的文件
-输出，直接复用 storage.export_csv 和 report.write_html。
+（「依赖注入」）。唯一例外是「导出 CSV」—— 那是用户当场要求的文件输出，
+直接复用 storage.export_csv。
 
 本文件包含三件事：
   1. 终端颜色与格式化（ANSI 转义序列 + 中文宽度对齐）
@@ -19,7 +19,6 @@ import sys
 import unicodedata
 from typing import Callable
 
-import report
 import service
 import storage
 from models import CATEGORIES, Dish
@@ -474,14 +473,6 @@ def export_csv_flow(dishes: list[Dish]) -> None:
     ok(f"已导出 {len(dishes)} 道菜到：{path}")
 
 
-def export_html_flow(dishes: list[Dish]) -> None:
-    name = ask_text("文件名 [report.html]: ", "report.html")
-    path = storage.DATA_DIR / name
-    report.write_html(dishes, service.stats(dishes), path)
-    ok(f"网页报表已生成：{path}")
-    info("双击这个 .html 文件就能在浏览器里打开，不用装任何东西。")
-
-
 # ============================================================
 # 五、菜单与主循环
 # ============================================================
@@ -490,7 +481,7 @@ def print_banner() -> None:
     line = "=" * 52
     print()
     print(paint("  " + line, Color.CYAN))
-    print(paint("        Food Manager  美食管理系统  v1.2", Color.BOLD + Color.CYAN))
+    print(paint("        Food Manager  美食管理系统  v1.3", Color.BOLD + Color.CYAN))
     print(paint("  " + line, Color.CYAN))
 
 
@@ -506,7 +497,6 @@ MENU_ITEMS = [
     ("8", "Statistics", "统计报表"),
     ("9", "Random pick", "随机推荐"),
     ("10", "Export CSV", "导出 CSV"),
-    ("11", "Export report", "导出网页"),
     ("0", "Exit", "退出"),
 ]
 
@@ -547,12 +537,10 @@ def run(dishes: list[Dish], save: SaveFn) -> None:
             random_flow(dishes)
         elif choice == "10":
             export_csv_flow(dishes)
-        elif choice == "11":
-            export_html_flow(dishes)
         elif choice == "0":
             print(paint("\n  再见，欢迎下次光临！", Color.GREEN))
             return
         else:
-            error("无效选项，请输入 0~11。")
+            error("无效选项，请输入 0~10。")
 
         input(paint("\n  按回车继续…", Color.DIM))

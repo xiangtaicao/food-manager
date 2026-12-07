@@ -2,8 +2,9 @@
 界面层（ui.py）
 =============
 职责：和用户对话 —— 打印菜单、读取输入、把结果画成表格。
-它只调用 service 层，不直接读写文件：
-保存动作由 main.py 把 storage.save_dishes 当作参数传进来（「依赖注入」）。
+常规读写文件它不碰：保存动作由 main.py 把 storage.save_dishes 当作参数传进来
+（「依赖注入」）。唯一例外是「导出 CSV / 网页报表」—— 那是用户当场要求的文件
+输出，直接复用 storage.export_csv 和 report.write_html。
 
 本文件包含三件事：
   1. 终端颜色与格式化（ANSI 转义序列 + 中文宽度对齐）
@@ -18,7 +19,9 @@ import sys
 import unicodedata
 from typing import Callable
 
+import report
 import service
+import storage
 from models import CATEGORIES, Dish
 
 # 保存函数的长相：收一个菜品列表，返回 None
@@ -434,6 +437,51 @@ def sort_flow(dishes: list[Dish]) -> None:
     show_table(service.sort_dishes(dishes, by=by, reverse=(order == 2)))
 
 
+def stats_flow(dishes: list[Dish]) -> None:
+    print(paint("\n--- 统计报表 ---", Color.BOLD))
+    data = service.stats(dishes)
+    if data["count"] == 0:
+        info("还没有菜品。")
+        return
+
+    print(f"  菜品总数：{data['count']} 道（在售 {data['available']} 道）")
+    print(f"  平均价格：¥{data['avg_price']:.2f}")
+    print(f"  平均评分：{data['avg_rating']}")
+
+    print("\n  分类分布：")
+    for name, count in data["by_category"].items():
+        # 用方块画一个简易条形图，纯 ASCII 字符，哪里都能显示
+        print(f"    {_pad(name, 10)} {'█' * count} {count}")
+
+    print("\n  评分最高：")
+    for dish in data["top_rated"]:
+        print(f"    {dish.rating:.1f}  {dish.name}")
+
+
+def random_flow(dishes: list[Dish]) -> None:
+    print(paint("\n--- 今天吃这个 ---", Color.BOLD))
+    dish = service.random_dish(dishes)
+    if dish is None:
+        info("还没有菜品。")
+        return
+    show_detail(dish)
+
+
+def export_csv_flow(dishes: list[Dish]) -> None:
+    name = ask_text("文件名 [dishes.csv]: ", "dishes.csv")
+    path = storage.DATA_DIR / name
+    storage.export_csv(dishes, path)
+    ok(f"已导出 {len(dishes)} 道菜到：{path}")
+
+
+def export_html_flow(dishes: list[Dish]) -> None:
+    name = ask_text("文件名 [report.html]: ", "report.html")
+    path = storage.DATA_DIR / name
+    report.write_html(dishes, service.stats(dishes), path)
+    ok(f"网页报表已生成：{path}")
+    info("双击这个 .html 文件就能在浏览器里打开，不用装任何东西。")
+
+
 # ============================================================
 # 五、菜单与主循环
 # ============================================================
@@ -442,17 +490,19 @@ def print_banner() -> None:
     line = "=" * 46
     print()
     print(paint("  " + line, Color.CYAN))
-    print(paint("            美食管理系统  v1.0", Color.BOLD + Color.CYAN))
+    print(paint("            美食管理系统  v1.1", Color.BOLD + Color.CYAN))
     print(paint("  " + line, Color.CYAN))
 
 
 def print_menu() -> None:
     print()
     print(paint("  " + "=" * 46, Color.CYAN))
-    print(paint("     [1] 查看全部      [5] 模糊搜索", Color.RESET))
-    print(paint("     [2] 添加菜品      [6] 组合筛选", Color.RESET))
-    print(paint("     [3] 编辑菜品      [7] 排序显示", Color.RESET))
-    print(paint("     [4] 删除菜品      [0] 退出", Color.RESET))
+    print(paint("     [1] 查看全部      [6] 组合筛选", Color.RESET))
+    print(paint("     [2] 添加菜品      [7] 排序显示", Color.RESET))
+    print(paint("     [3] 编辑菜品      [8] 统计报表", Color.RESET))
+    print(paint("     [4] 删除菜品      [9] 随机推荐", Color.RESET))
+    print(paint("     [5] 模糊搜索      [0] 退出", Color.RESET))
+    print(paint("     [10] 导出 CSV     [11] 导出网页报表", Color.RESET))
     print(paint("  " + "=" * 46, Color.CYAN))
 
 
@@ -477,10 +527,18 @@ def run(dishes: list[Dish], save: SaveFn) -> None:
             filter_flow(dishes)
         elif choice == "7":
             sort_flow(dishes)
+        elif choice == "8":
+            stats_flow(dishes)
+        elif choice == "9":
+            random_flow(dishes)
+        elif choice == "10":
+            export_csv_flow(dishes)
+        elif choice == "11":
+            export_html_flow(dishes)
         elif choice == "0":
             print(paint("\n  再见，欢迎下次光临！", Color.GREEN))
             return
         else:
-            error("无效选项，请输入 0~7。")
+            error("无效选项，请输入 0~11。")
 
         input(paint("\n  按回车继续…", Color.DIM))

@@ -104,6 +104,26 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(len(loaded), 1)
         self.assertEqual(loaded[0].name, "好菜")
 
+    # ---------- 导出 ----------
+
+    def test_导出_CSV_表头和行数正确(self):
+        csv_path = BASE / "out" / "dishes.csv"
+        storage.export_csv(make_dishes(), csv_path)
+        lines = csv_path.read_text(encoding="utf-8-sig").splitlines()
+        self.assertEqual(len(lines), 3)  # 1 行表头 + 2 行数据
+        self.assertIn("菜名", lines[0])
+        self.assertIn("麻婆豆腐", lines[1])
+
+    def test_导出_CSV_带_BOM_防止_Excel_乱码(self):
+        csv_path = BASE / "dishes.csv"
+        storage.export_csv(make_dishes(), csv_path)
+        self.assertTrue(csv_path.read_bytes().startswith(b"\xef\xbb\xbf"))
+
+    def test_导出空列表也有表头(self):
+        csv_path = BASE / "empty.csv"
+        storage.export_csv([], csv_path)
+        self.assertEqual(len(csv_path.read_text(encoding="utf-8-sig").splitlines()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

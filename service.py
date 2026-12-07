@@ -16,6 +16,8 @@
 
 from __future__ import annotations
 
+import random
+
 from models import Dish
 
 
@@ -119,3 +121,40 @@ def sort_dishes(dishes: list[Dish], by: str = "price", reverse: bool = False) ->
     if key_func is None:
         raise ValueError(f"不支持的排序字段：{by}")
     return sorted(dishes, key=key_func, reverse=reverse)
+
+
+def stats(dishes: list[Dish]) -> dict:
+    """统计报表数据。返回一个普通字典，方便界面层随便取、也方便测试断言。"""
+    if not dishes:
+        return {
+            "count": 0,
+            "available": 0,
+            "avg_price": 0.0,
+            "avg_rating": 0.0,
+            "by_category": {},
+            "top_rated": [],
+        }
+
+    by_category: dict[str, int] = {}
+    for dish in dishes:
+        by_category[dish.category] = by_category.get(dish.category, 0) + 1
+
+    # 按数量降序、同数量按分类名升序，报表看起来才整齐
+    by_category = dict(sorted(by_category.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    return {
+        "count": len(dishes),
+        "available": sum(1 for dish in dishes if dish.available),
+        "avg_price": round(sum(d.price for d in dishes) / len(dishes), 2),
+        "avg_rating": round(sum(d.rating for d in dishes) / len(dishes), 2),
+        "by_category": by_category,
+        # 评分最高的三道，评分相同按价格低的在前
+        "top_rated": sorted(dishes, key=lambda d: (-d.rating, d.price))[:3],
+    }
+
+
+def random_dish(dishes: list[Dish], rng: random.Random | None = None) -> Dish | None:
+    """随机推荐一道菜。传入 rng 可以复现结果，测试时用得上。"""
+    if not dishes:
+        return None
+    return (rng or random).choice(dishes)

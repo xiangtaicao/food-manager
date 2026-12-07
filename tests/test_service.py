@@ -13,8 +13,10 @@ from service import (
     filter_dishes,
     find_by_id,
     next_id,
+    random_dish,
     search_dishes,
     sort_dishes,
+    stats,
     update_dish,
 )
 
@@ -177,6 +179,51 @@ class TestSort(unittest.TestCase):
         dishes = make_dishes()
         sort_dishes(dishes, by="price")
         self.assertEqual([d.id for d in dishes], [1, 2, 3, 4])
+
+
+class TestStats(unittest.TestCase):
+    def test_空列表返回零值(self):
+        data = stats([])
+        self.assertEqual(data["count"], 0)
+        self.assertEqual(data["avg_price"], 0.0)
+        self.assertEqual(data["top_rated"], [])
+
+    def test_计数与平均(self):
+        data = stats(make_dishes())
+        self.assertEqual(data["count"], 4)
+        self.assertEqual(data["available"], 3)
+        self.assertEqual(data["avg_price"], 42.5)
+        self.assertEqual(data["avg_rating"], round((4.8 + 4.5 + 4.6 + 4.8) / 4, 2))
+
+    def test_分类数量不同时多的排前面(self):
+        dishes = [
+            Dish(1, "A", "川菜", 10),
+            Dish(2, "B", "川菜", 10),
+            Dish(3, "C", "粤菜", 10),
+        ]
+        self.assertEqual(list(stats(dishes)["by_category"].items()), [("川菜", 2), ("粤菜", 1)])
+
+    def test_评分最高只取三道且按评分降序(self):
+        data = stats(make_dishes())
+        self.assertEqual(len(data["top_rated"]), 3)
+        self.assertEqual([d.rating for d in data["top_rated"]], [4.8, 4.8, 4.6])
+
+
+class TestRandomDish(unittest.TestCase):
+    def test_空列表返回_None(self):
+        self.assertIsNone(random_dish([]))
+
+    def test_返回的永远是列表里的元素(self):
+        dishes = make_dishes()
+        for _ in range(20):
+            self.assertIn(random_dish(dishes), dishes)
+
+    def test_同一个随机种子结果可复现(self):
+        import random as _random
+
+        first = random_dish(make_dishes(), _random.Random(42))
+        second = random_dish(make_dishes(), _random.Random(42))
+        self.assertEqual(first.id, second.id)
 
 
 if __name__ == "__main__":

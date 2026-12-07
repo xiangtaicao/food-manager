@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import tempfile
@@ -135,3 +136,30 @@ def save_dishes(dishes: list[Dish], path: Path = DATA_FILE) -> None:
         if os.path.exists(tmp_name):
             os.remove(tmp_name)
         raise
+
+
+def export_csv(dishes: list[Dish], path: Path, *, encoding: str = "utf-8-sig") -> Path:
+    """把菜品导出成 CSV，方便用 Excel 打开。
+
+    为什么用 utf-8-sig？Excel 默认按本地编码读 CSV，带 BOM 的 UTF-8 才能正确
+    显示中文，否则打开就是乱码。这是 CSV 导出最常见的坑。
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding=encoding) as file:
+        writer = csv.writer(file)
+        writer.writerow(["id", "菜名", "分类", "价格", "辣度", "评分", "在售", "标签", "简介"])
+        for dish in dishes:
+            writer.writerow([
+                dish.id,
+                dish.name,
+                dish.category,
+                f"{dish.price:.2f}",
+                dish.spicy,
+                dish.rating,
+                "是" if dish.available else "否",
+                "|".join(dish.tags),
+                dish.desc,
+            ])
+    return path

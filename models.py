@@ -15,15 +15,15 @@ from typing import Any
 # 分类白名单：UI 的选项、校验、以后按分类统计，都复用这一份。
 # 集中定义在模型层，避免三个文件各写一遍还写得不一致。
 CATEGORIES: tuple[str, ...] = (
-    "川菜",
-    "粤菜",
-    "湘菜",
-    "东北菜",
-    "日料",
-    "西餐",
-    "小吃",
-    "饮品",
-    "其他",
+    "Sichuan",
+    "Cantonese",
+    "Hunan",
+    "Northeastern",
+    "Japanese",
+    "Western",
+    "Snacks",
+    "Drinks",
+    "Other",
 )
 
 
@@ -52,39 +52,39 @@ class Dish:
         """
         # --- id：必须是正整数 ---
         if isinstance(self.id, bool) or not isinstance(self.id, int) or self.id <= 0:
-            raise ValueError(f"id 必须是正整数，收到 {self.id!r}")
+            raise ValueError(f"id must be a positive integer, got {self.id!r}")
 
         # --- 菜名：转成字符串、去掉首尾空格，不能为空 ---
         self.name = str(self.name).strip()
         if not self.name:
-            raise ValueError("菜名不能为空")
+            raise ValueError("name cannot be empty")
 
         # --- 分类：同样去空格，不能为空 ---
         self.category = str(self.category).strip()
         if not self.category:
-            raise ValueError("分类不能为空")
+            raise ValueError("category cannot be empty")
 
         # --- 价格：必须是正数，且保留两位小数（金额精确到分）---
         if isinstance(self.price, bool) or not isinstance(self.price, (int, float)):
-            raise ValueError(f"价格必须是数字，收到 {self.price!r}")
+            raise ValueError(f"price must be a number, got {self.price!r}")
         if self.price <= 0:
-            raise ValueError(f"价格必须大于 0，收到 {self.price}")
+            raise ValueError(f"price must be greater than 0, got {self.price}")
         self.price = round(float(self.price), 2)
 
         # --- 辣度：只能在 0~3 这四档里 ---
         if self.spicy not in (0, 1, 2, 3):
-            raise ValueError(f"辣度只能是 0~3，收到 {self.spicy}")
+            raise ValueError(f"spicy must be 0-3, got {self.spicy}")
 
         # --- 评分：1.0~5.0，保留一位小数 ---
         if not isinstance(self.rating, (int, float)) or isinstance(self.rating, bool):
-            raise ValueError(f"评分必须是数字，收到 {self.rating!r}")
+            raise ValueError(f"rating must be a number, got {self.rating!r}")
         if not (1.0 <= self.rating <= 5.0):
-            raise ValueError(f"评分必须在 1.0~5.0 之间，收到 {self.rating}")
+            raise ValueError(f"rating must be between 1.0 and 5.0, got {self.rating}")
         self.rating = round(float(self.rating), 1)
 
         # --- 标签：保证一定是「字符串列表」，顺手去掉空标签 ---
         if not isinstance(self.tags, (list, tuple)):
-            raise ValueError("tags 必须是列表")
+            raise ValueError("tags must be a list")
         self.tags = [str(tag).strip() for tag in self.tags if str(tag).strip()]
 
     def to_dict(self) -> dict[str, Any]:
@@ -100,7 +100,7 @@ class Dish:
         return cls(
             id=int(data["id"]),
             name=str(data["name"]),
-            category=str(data.get("category", "其他")),
+            category=str(data.get("category", "Other")),
             price=float(data["price"]),
             spicy=int(data.get("spicy", 0)),
             rating=float(data.get("rating", 5.0)),

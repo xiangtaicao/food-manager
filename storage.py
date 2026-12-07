@@ -28,28 +28,39 @@ DATA_FILE = DATA_DIR / "dishes.json"
 
 # 初始数据：第一次运行（没有数据文件）时写进去，免得程序打开是空的。
 SEED_DISHES: list[dict] = [
-    {"id": 1, "name": "麻婆豆腐", "category": "川菜", "price": 28, "spicy": 2,
-     "rating": 4.8, "available": True, "tags": ["下饭", "招牌", "tofu"], "desc": "嫩豆腐配牛肉末，麻辣鲜香"},
-    {"id": 2, "name": "宫保鸡丁", "category": "川菜", "price": 32, "spicy": 2,
-     "rating": 4.6, "available": True, "tags": ["下饭", "经典", "chicken"], "desc": "鸡丁、花生米、干辣椒爆炒"},
-    {"id": 3, "name": "回锅肉", "category": "川菜", "price": 36, "spicy": 2,
-     "rating": 4.7, "available": True, "tags": ["下饭"], "desc": "五花肉配蒜苗，肥而不腻"},
-    {"id": 4, "name": "白切鸡", "category": "粤菜", "price": 48, "spicy": 0,
-     "rating": 4.5, "available": True, "tags": ["清淡", "chicken"], "desc": "皮爽肉滑，配姜葱蘸料"},
-    {"id": 5, "name": "虾饺", "category": "粤菜", "price": 22, "spicy": 0,
-     "rating": 4.9, "available": True, "tags": ["点心", "招牌"], "desc": "晶莹薄皮包鲜虾"},
-    {"id": 6, "name": "剁椒鱼头", "category": "湘菜", "price": 68, "spicy": 3,
-     "rating": 4.6, "available": True, "tags": ["招牌"], "desc": "胖头鱼配剁椒蒸制，鲜辣"},
-    {"id": 7, "name": "小炒黄牛肉", "category": "湘菜", "price": 58, "spicy": 3,
-     "rating": 4.4, "available": False, "tags": ["下饭"], "desc": "黄牛肉和小米辣猛火快炒"},
-    {"id": 8, "name": "锅包肉", "category": "东北菜", "price": 38, "spicy": 0,
-     "rating": 4.3, "available": True, "tags": ["酸甜"], "desc": "外酥里嫩，酸甜口"},
-    {"id": 9, "name": "三文鱼刺身", "category": "日料", "price": 88, "spicy": 0,
-     "rating": 4.7, "available": True, "tags": ["生食", "高档"], "desc": "厚切挪威三文鱼"},
-    {"id": 10, "name": "提拉米苏", "category": "西餐", "price": 26, "spicy": 0,
-     "rating": 4.8, "available": True, "tags": ["甜品"], "desc": "马斯卡彭奶酪配咖啡酒"},
-    {"id": 11, "name": "酸梅汤", "category": "饮品", "price": 8, "spicy": 0,
-     "rating": 4.2, "available": True, "tags": ["解辣", "drink"], "desc": "冰镇乌梅山楂熬煮"},
+    {"id": 1, "name": "Mapo Tofu", "category": "Sichuan", "price": 28, "spicy": 2,
+     "rating": 4.8, "available": True, "tags": ["classic", "tofu"],
+     "desc": "Silken tofu with minced beef in a spicy bean sauce"},
+    {"id": 2, "name": "Kung Pao Chicken", "category": "Sichuan", "price": 32, "spicy": 2,
+     "rating": 4.6, "available": True, "tags": ["classic", "chicken"],
+     "desc": "Diced chicken, peanuts and dried chillies"},
+    {"id": 3, "name": "Twice-Cooked Pork", "category": "Sichuan", "price": 36, "spicy": 2,
+     "rating": 4.7, "available": True, "tags": ["classic"],
+     "desc": "Pork belly with leeks and chilli bean paste"},
+    {"id": 4, "name": "White Cut Chicken", "category": "Cantonese", "price": 48, "spicy": 0,
+     "rating": 4.5, "available": True, "tags": ["light", "chicken"],
+     "desc": "Poached chicken served with ginger scallion oil"},
+    {"id": 5, "name": "Har Gow", "category": "Cantonese", "price": 22, "spicy": 0,
+     "rating": 4.9, "available": True, "tags": ["dim sum", "classic"],
+     "desc": "Steamed shrimp dumplings in a translucent wrapper"},
+    {"id": 6, "name": "Chilli Fish Head", "category": "Hunan", "price": 68, "spicy": 3,
+     "rating": 4.6, "available": True, "tags": ["classic"],
+     "desc": "Bighead carp steamed under a blanket of chopped chilli"},
+    {"id": 7, "name": "Beef with Chilli", "category": "Hunan", "price": 58, "spicy": 3,
+     "rating": 4.4, "available": False, "tags": ["classic"],
+     "desc": "Sliced beef flash-fried with bird eye chillies"},
+    {"id": 8, "name": "Sweet & Sour Pork", "category": "Northeastern", "price": 38, "spicy": 0,
+     "rating": 4.3, "available": True, "tags": ["sweet and sour"],
+     "desc": "Crisp pork in a sweet and sour glaze"},
+    {"id": 9, "name": "Salmon Sashimi", "category": "Japanese", "price": 88, "spicy": 0,
+     "rating": 4.7, "available": True, "tags": ["raw", "premium"],
+     "desc": "Thick slices of Norwegian salmon"},
+    {"id": 10, "name": "Tiramisu", "category": "Western", "price": 26, "spicy": 0,
+     "rating": 4.8, "available": True, "tags": ["dessert"],
+     "desc": "Mascarpone cream and coffee soaked sponge"},
+    {"id": 11, "name": "Sour Plum Drink", "category": "Drinks", "price": 8, "spicy": 0,
+     "rating": 4.2, "available": True, "tags": ["refreshing", "drink"],
+     "desc": "Chilled smoked plum and hawthorn infusion"},
 ]
 
 
@@ -82,14 +93,14 @@ def load_dishes(path: Path = DATA_FILE) -> list[Dish]:
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         backup = path.with_name(path.name + ".bak")
         path.replace(backup)  # 把坏文件改名保留，不直接删，方便事后排查
-        print(f"[警告] 数据文件损坏（{exc}），已备份为 {backup.name}，使用初始数据重建。")
+        print(f"[warn] data file is corrupt ({exc}); backed up as {backup.name}, rebuilding from seed data.")
         dishes = _seed()
         save_dishes(dishes, path)
         return dishes
 
     # 情况 3：JSON 合法，但最外层不是数组（比如被改成了单个对象）
     if not isinstance(raw, list):
-        print("[警告] 数据文件最外层应为数组，使用初始数据重建。")
+        print("[warn] the data file must contain a JSON array; rebuilding from seed data.")
         dishes = _seed()
         save_dishes(dishes, path)
         return dishes
@@ -100,7 +111,7 @@ def load_dishes(path: Path = DATA_FILE) -> list[Dish]:
         try:
             dishes.append(Dish.from_dict(item))
         except (KeyError, TypeError, ValueError) as exc:
-            print(f"[警告] 第 {index} 条数据无法解析，已跳过：{exc}")
+            print(f"[warn] record {index} cannot be parsed and was skipped: {exc}")
     return dishes
 
 
@@ -149,7 +160,7 @@ def export_csv(dishes: list[Dish], path: Path, *, encoding: str = "utf-8-sig") -
 
     with path.open("w", newline="", encoding=encoding) as file:
         writer = csv.writer(file)
-        writer.writerow(["id", "菜名", "分类", "价格", "辣度", "评分", "在售", "标签", "简介"])
+        writer.writerow(["id", "name", "category", "price", "spicy", "rating", "available", "tags", "description"])
         for dish in dishes:
             writer.writerow([
                 dish.id,
@@ -158,7 +169,7 @@ def export_csv(dishes: list[Dish], path: Path, *, encoding: str = "utf-8-sig") -
                 f"{dish.price:.2f}",
                 dish.spicy,
                 dish.rating,
-                "是" if dish.available else "否",
+                "yes" if dish.available else "no",
                 "|".join(dish.tags),
                 dish.desc,
             ])

@@ -25,4 +25,4 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         # 用户按 Ctrl+C 或关掉输入流时，干净地退出而不是抛一堆红色报错
-        print("\n已退出。")
+        print("\nExited.")

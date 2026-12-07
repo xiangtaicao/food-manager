@@ -135,63 +135,65 @@ def _clip(text: str, width: int) -> str:
 
 # 列名和列宽（想加列只改这一处）
 COLUMNS = [
-    ("ID", 5),
-    ("菜名", 18),
-    ("分类", 8),
-    ("价格", 9),
-    ("辣度", 7),
-    ("评分", 6),
-    ("可售", 6),
+    ("ID", 4),
+    ("Dish", 20),
+    ("Category", 12),
+    ("Price", 9),
+    ("Spicy", 8),
+    ("Rating", 7),
+    ("Stock", 6),
 ]
 
 
-def _style_cell(value: str, width: int, style: str = "") -> str:
-    """先按纯文本截断+补空格，再套颜色 —— 顺序不能反。"""
-    padded = _pad(_clip(value, width), width)
+def _style_cell(value: str, width: int, style: str = "", align: str = "left") -> str:
+    """先按纯文本截断+补空格，再套颜色 —— 顺序不能反。align="right" 用于数字列。"""
+    text = _clip(value, width)
+    gap = " " * max(0, width - _width(text))
+    padded = gap + text if align == "right" else text + gap
     return paint(padded, style) if style else padded
 
 
 def show_table(dishes: list[Dish]) -> None:
     """把菜品列表画成彩色表格。"""
     if not dishes:
-        info("（没有匹配的菜品）")
+        info("(no matching dishes)")
         return
 
-    header = "".join(
+    header = " ".join(
         paint(_pad(title, width), Color.BOLD + Color.BLUE) for title, width in COLUMNS
     )
     print("  " + header)
     print("  " + paint("-" * _width(header), Color.DIM))  # 用纯文本量宽度再上色
 
     for dish in dishes:
-        spicy_text = "不辣" if dish.spicy == 0 else "辣" * dish.spicy
+        spicy_text = ["-", "Mild", "Medium", "Hot"][dish.spicy]
         spicy_style = {0: "", 1: Color.GREEN, 2: Color.YELLOW, 3: Color.RED}[dish.spicy]
 
         cells = [
-            _style_cell(str(dish.id), 5, Color.DIM),
-            _style_cell(dish.name, 18),
-            _style_cell(dish.category, 8, Color.MAGENTA),
-            _style_cell(f"¥{dish.price:.2f}", 9, Color.CYAN),
-            _style_cell(spicy_text, 7, spicy_style),
-            _style_cell(f"{dish.rating:.1f}", 6,
-                        Color.YELLOW if dish.rating >= 4.5 else ""),
+            _style_cell(str(dish.id), 4, Color.DIM),
+            _style_cell(dish.name, 20),
+            _style_cell(dish.category, 12, Color.MAGENTA),
+            _style_cell(f"¥{dish.price:.2f}", 9, Color.CYAN, align="right"),
+            _style_cell(spicy_text, 8, spicy_style),
+            _style_cell(f"{dish.rating:.1f}", 7,
+                        Color.YELLOW if dish.rating >= 4.5 else "", align="right"),
             _style_cell("√" if dish.available else "×", 6,
                         Color.GREEN if dish.available else Color.RED),
         ]
-        print("  " + "".join(cells))
+        print("  " + " ".join(cells))
 
-    print(paint(f"  共 {len(dishes)} 道菜", Color.DIM))
+    print(paint(f"  {len(dishes)} dishes", Color.DIM))
 
 
 def show_detail(dish: Dish) -> None:
     """显示一道菜的完整信息（编辑/删除前用来确认操作对象）。"""
-    print(f"  ID: {dish.id} | 菜名: {paint(dish.name, Color.BOLD)} | "
-          f"分类: {paint(dish.category, Color.MAGENTA)}")
-    print(f"  价格: ¥{dish.price:.2f} | 辣度: {dish.spicy} | "
-          f"评分: {dish.rating:.1f} | 可售: "
-          + (paint("是", Color.GREEN) if dish.available else paint("否（售罄）", Color.RED)))
-    print(f"  标签: {'、'.join(dish.tags) if dish.tags else '无'}")
-    print(f"  简介: {dish.desc or '无'}")
+    print(f"  ID: {dish.id} | Name: {paint(dish.name, Color.BOLD)} | "
+          f"Category: {paint(dish.category, Color.MAGENTA)}")
+    print(f"  Price: ¥{dish.price:.2f} | Spicy: {dish.spicy} | "
+          f"Rating: {dish.rating:.1f} | Available: "
+          + (paint("yes", Color.GREEN) if dish.available else paint("no (sold out)", Color.RED)))
+    print(f"  Tags: {', '.join(dish.tags) if dish.tags else 'none'}")
+    print(f"  Description: {dish.desc or 'none'}")
 
 
 # ============================================================
@@ -218,13 +220,13 @@ def ask_int(prompt: str, minimum: int | None = None,
         try:
             value = int(raw)
         except ValueError:
-            error("这不是整数，请重新输入。")
+            error("Not an integer, please try again.")
             continue
         if minimum is not None and value < minimum:
-            error(f"不能小于 {minimum}，请重新输入。")
+            error(f"Must be >= {minimum}, please try again.")
             continue
         if maximum is not None and value > maximum:
-            error(f"不能大于 {maximum}，请重新输入。")
+            error(f"Must be <= {maximum}, please try again.")
             continue
         return value
 
@@ -240,25 +242,25 @@ def ask_float(prompt: str, default: float | None = None,
         try:
             value = float(raw)
         except ValueError:
-            error("这不是数字，请重新输入。")
+            error("Not a number, please try again.")
             continue
         if minimum is not None and value < minimum:
-            error(f"必须 ≥ {minimum}，请重新输入。")
+            error(f"Must be >= {minimum}, please try again.")
             continue
         return round(value, 2)
 
 
 def ask_category(default: str = "") -> str:
     """选分类：可以输序号，也可以直接输名称（允许自定义分类）。"""
-    print("  可选分类：" + " / ".join(f"{i}.{c}" for i, c in enumerate(CATEGORIES, 1)))
-    raw = input("  分类（序号或名称，回车用默认）: ").strip()
+    print("  Categories: " + " / ".join(f"{i}.{c}" for i, c in enumerate(CATEGORIES, 1)))
+    raw = input("  Category (number or name, Enter for default): ").strip()
     if not raw:
         return default
     if raw.isdigit():
         index = int(raw)
         if 1 <= index <= len(CATEGORIES):
             return CATEGORIES[index - 1]
-        warn(f"序号超出范围，按自定义分类「{raw}」处理。")
+        warn(f"Index out of range, using custom category: {raw}")
     return raw
 
 
@@ -269,11 +271,11 @@ def ask_yes_no(prompt: str, default: bool = False) -> bool:
         raw = input(f"  {prompt} {hint}: ").strip().lower()
         if raw == "":
             return default
-        if raw in ("y", "yes", "是"):
+        if raw in ("y", "yes"):
             return True
-        if raw in ("n", "no", "否"):
+        if raw in ("n", "no"):
             return False
-        error("请输入 y 或 n。")
+        error("Please type y or n.")
 
 
 # ============================================================
@@ -282,26 +284,26 @@ def ask_yes_no(prompt: str, default: bool = False) -> bool:
 # 约定：每个 flow 都返回「最新的菜品列表」，交给 run() 继续用。
 
 def add_flow(dishes: list[Dish], save: SaveFn) -> list[Dish]:
-    print(paint("\n--- 添加菜品（回车跳过可选字段）---", Color.BOLD))
-    name = ask_text("菜名: ")
+    print(paint("\n--- Add dish (press Enter to skip optional fields) ---", Color.BOLD))
+    name = ask_text("Name: ")
     if not name:
-        warn("菜名不能为空，已取消。")
+        warn("Name cannot be empty, cancelled.")
         return dishes
 
-    category = ask_category() or "其他"
+    category = ask_category() or "Other"
 
-    price = ask_float("价格（元）", minimum=0.01)
+    price = ask_float("Price (CNY)", minimum=0.01)
     if price is None:
-        warn("价格不能为空，已取消。")
+        warn("Price cannot be empty, cancelled.")
         return dishes
 
-    spicy = ask_int("辣度（0 不辣 ~ 3 特辣）", minimum=0, maximum=3, default=0)
-    rating = ask_float("评分（1~5）", default=5.0, minimum=1.0)
-    available = ask_yes_no("今天可售？", default=True)
+    spicy = ask_int("Spicy level (0 none - 3 hot)", minimum=0, maximum=3, default=0)
+    rating = ask_float("Rating (1-5)", default=5.0, minimum=1.0)
+    available = ask_yes_no("Available today?", default=True)
 
-    raw_tags = ask_text("标签（多个用逗号分隔，可留空）: ")
+    raw_tags = ask_text("Tags (comma separated, optional): ")
     tags = [tag.strip() for tag in raw_tags.replace("，", ",").split(",") if tag.strip()]
-    desc = ask_text("简介（可留空）: ")
+    desc = ask_text("Description (optional): ")
 
     try:
         # 最后一道防线仍然是 Dish 的 __post_init__：
@@ -318,34 +320,34 @@ def add_flow(dishes: list[Dish], save: SaveFn) -> list[Dish]:
             desc=desc,
         )
     except ValueError as exc:
-        error(f"创建失败：{exc}")
+        error(f"Create failed: {exc}")
         return dishes
 
     updated = service.add_dish(dishes, dish)
     save(updated)
-    ok(f"已添加 #{dish.id} {dish.name}")
+    ok(f"Added #{dish.id} {dish.name}")
     return updated
 
 
 def edit_flow(dishes: list[Dish], save: SaveFn) -> list[Dish]:
-    print(paint("\n--- 编辑菜品 ---", Color.BOLD))
-    dish_id = ask_int("要编辑的菜品 ID: ", minimum=1)
+    print(paint("\n--- Edit dish ---", Color.BOLD))
+    dish_id = ask_int("Dish ID to edit: ", minimum=1)
     target = service.find_by_id(dishes, dish_id)
     if target is None:
-        error(f"没有找到 ID 为 {dish_id} 的菜品。")
+        error(f"No dish with ID {dish_id}.")
         return dishes
 
     show_detail(target)
-    info("下面直接回车表示「保持原值」。")
+    info("Press Enter to keep the current value.")
 
-    name = ask_text(f"菜名 [{target.name}]: ", target.name)
+    name = ask_text(f"Name [{target.name}]: ", target.name)
     category = ask_category(default=target.category)
-    price = ask_float("价格（元）", default=target.price, minimum=0.01)
-    spicy = ask_int("辣度（0~3）", minimum=0, maximum=3, default=target.spicy)
-    rating = ask_float("评分（1~5）", default=target.rating, minimum=1.0)
-    available = ask_yes_no("今天可售？", default=target.available)
-    raw_tags = ask_text(f"标签 [{('、'.join(target.tags) or '无')}]: ")
-    desc = ask_text(f"简介 [{target.desc or '无'}]: ", target.desc)
+    price = ask_float("Price (CNY)", default=target.price, minimum=0.01)
+    spicy = ask_int("Spicy level (0-3)", minimum=0, maximum=3, default=target.spicy)
+    rating = ask_float("Rating (1-5)", default=target.rating, minimum=1.0)
+    available = ask_yes_no("Available today?", default=target.available)
+    raw_tags = ask_text(f"Tags [{', '.join(target.tags) or 'none'}]: ")
+    desc = ask_text(f"Description [{target.desc or 'none'}]: ", target.desc)
 
     tags = target.tags
     if raw_tags:
@@ -364,53 +366,53 @@ def edit_flow(dishes: list[Dish], save: SaveFn) -> list[Dish]:
             desc=desc,
         )
     except ValueError as exc:
-        error(f"保存失败：{exc}")
+        error(f"Save failed: {exc}")
         return dishes
 
     updated = service.update_dish(dishes, updated_dish)
     save(updated)
-    ok(f"已更新 #{updated_dish.id} {updated_dish.name}")
+    ok(f"Updated #{updated_dish.id} {updated_dish.name}")
     return updated
 
 
 def delete_flow(dishes: list[Dish], save: SaveFn) -> list[Dish]:
-    print(paint("\n--- 删除菜品 ---", Color.BOLD))
-    dish_id = ask_int("要删除的菜品 ID: ", minimum=1)
+    print(paint("\n--- Delete dish ---", Color.BOLD))
+    dish_id = ask_int("Dish ID to delete: ", minimum=1)
     target = service.find_by_id(dishes, dish_id)
     if target is None:
-        error(f"没有找到 ID 为 {dish_id} 的菜品。")
+        error(f"No dish with ID {dish_id}.")
         return dishes
 
     show_detail(target)
-    if not ask_yes_no("确认删除？", default=False):
-        info("已取消。")
+    if not ask_yes_no("Delete this dish?", default=False):
+        info("Cancelled.")
         return dishes
 
     updated = service.delete_dish(dishes, dish_id)
     save(updated)
-    ok(f"已删除 #{dish_id} {target.name}")
+    ok(f"Deleted #{dish_id} {target.name}")
     return updated
 
 
 def search_flow(dishes: list[Dish]) -> None:
-    print(paint("\n--- 模糊搜索（菜名 / 简介 / 分类 / 标签）---", Color.BOLD))
-    keyword = ask_text("关键字（多个词用空格分隔）: ")
+    print(paint("\n--- Search (name / description / category / tags) ---", Color.BOLD))
+    keyword = ask_text("Keyword (space separated): ")
     if not keyword:
-        warn("关键字为空，已取消。")
+        warn("Keyword is empty, cancelled.")
         return
     hits = service.search_dishes(dishes, keyword)
     print()
-    info(f"找到 {len(hits)} 道菜：")
+    info(f"Found {len(hits)} dish(es):")
     show_table(hits)
 
 
 def filter_flow(dishes: list[Dish]) -> None:
-    print(paint("\n--- 组合筛选（回车表示不限）---", Color.BOLD))
+    print(paint("\n--- Filter (Enter means no limit) ---", Color.BOLD))
     category = ask_category() or None
-    min_price = ask_float("最低价")
-    max_price = ask_float("最高价")
-    max_spicy = ask_int("最高辣度（0~3）", minimum=0, maximum=3)
-    available_only = ask_yes_no("只看在售？", default=False)
+    min_price = ask_float("Min price")
+    max_price = ask_float("Max price")
+    max_spicy = ask_int("Max spicy level (0-3)", minimum=0, maximum=3)
+    available_only = ask_yes_no("Available only?", default=False)
 
     hits = service.filter_dishes(
         dishes,
@@ -421,56 +423,56 @@ def filter_flow(dishes: list[Dish]) -> None:
         available_only=available_only,
     )
     print()
-    info(f"符合条件的有 {len(hits)} 道菜：")
+    info(f"Matched {len(hits)} dish(es):")
     show_table(hits)
 
 
 def sort_flow(dishes: list[Dish]) -> None:
-    print(paint("\n--- 排序显示 ---", Color.BOLD))
-    print("  排序字段：1.价格  2.评分  3.名称")
-    field_no = ask_int("选择字段", minimum=1, maximum=3, default=1)
+    print(paint("\n--- Sort ---", Color.BOLD))
+    print("  Sort by: 1.Price  2.Rating  3.Name")
+    field_no = ask_int("Choose field", minimum=1, maximum=3, default=1)
     by = {1: "price", 2: "rating", 3: "name"}[field_no]
-    print("  方向：1.升序  2.降序")
-    order = ask_int("选择方向", minimum=1, maximum=2, default=1)
+    print("  Order: 1.Ascending  2.Descending")
+    order = ask_int("Choose order", minimum=1, maximum=2, default=1)
 
     show_table(service.sort_dishes(dishes, by=by, reverse=(order == 2)))
 
 
 def stats_flow(dishes: list[Dish]) -> None:
-    print(paint("\n--- 统计报表 ---", Color.BOLD))
+    print(paint("\n--- Statistics ---", Color.BOLD))
     data = service.stats(dishes)
     if data["count"] == 0:
-        info("还没有菜品。")
+        info("No dishes yet.")
         return
 
-    print(f"  菜品总数：{data['count']} 道（在售 {data['available']} 道）")
-    print(f"  平均价格：¥{data['avg_price']:.2f}")
-    print(f"  平均评分：{data['avg_rating']}")
+    print(f"  Total dishes: {data['count']} ({data['available']} available)")
+    print(f"  Average price: ¥{data['avg_price']:.2f}")
+    print(f"  Average rating: {data['avg_rating']}")
 
-    print("\n  分类分布：")
+    print("\n  By category:")
     for name, count in data["by_category"].items():
         # 用方块画一个简易条形图，纯 ASCII 字符，哪里都能显示
-        print(f"    {_pad(name, 10)} {'█' * count} {count}")
+        print(f"    {_pad(name, 12)} {'█' * count} {count}")
 
-    print("\n  评分最高：")
+    print("\n  Top rated:")
     for dish in data["top_rated"]:
         print(f"    {dish.rating:.1f}  {dish.name}")
 
 
 def random_flow(dishes: list[Dish]) -> None:
-    print(paint("\n--- 今天吃这个 ---", Color.BOLD))
+    print(paint("\n--- Random pick ---", Color.BOLD))
     dish = service.random_dish(dishes)
     if dish is None:
-        info("还没有菜品。")
+        info("No dishes yet.")
         return
     show_detail(dish)
 
 
 def export_csv_flow(dishes: list[Dish]) -> None:
-    name = ask_text("文件名 [dishes.csv]: ", "dishes.csv")
+    name = ask_text("File name [dishes.csv]: ", "dishes.csv")
     path = storage.DATA_DIR / name
     storage.export_csv(dishes, path)
-    ok(f"已导出 {len(dishes)} 道菜到：{path}")
+    ok(f"Exported {len(dishes)} dishes to: {path}")
 
 
 # ============================================================
@@ -481,32 +483,31 @@ def print_banner() -> None:
     line = "=" * 52
     print()
     print(paint("  " + line, Color.CYAN))
-    print(paint("        Food Manager  美食管理系统  v1.3", Color.BOLD + Color.CYAN))
+    print(paint("           Food Manager  v1.4", Color.BOLD + Color.CYAN))
     print(paint("  " + line, Color.CYAN))
 
 
 # 菜单数据：英文在前、中文在后。改顺序/加功能只动这里。
 MENU_ITEMS = [
-    ("1", "View all", "查看全部"),
-    ("2", "Add dish", "添加菜品"),
-    ("3", "Edit dish", "编辑菜品"),
-    ("4", "Delete dish", "删除菜品"),
-    ("5", "Search", "模糊搜索"),
-    ("6", "Filter", "组合筛选"),
-    ("7", "Sort", "排序显示"),
-    ("8", "Statistics", "统计报表"),
-    ("9", "Random pick", "随机推荐"),
-    ("10", "Export CSV", "导出 CSV"),
-    ("0", "Exit", "退出"),
+    ("1", "View all"),
+    ("2", "Add dish"),
+    ("3", "Edit dish"),
+    ("4", "Delete dish"),
+    ("5", "Search"),
+    ("6", "Filter"),
+    ("7", "Sort"),
+    ("8", "Statistics"),
+    ("9", "Random pick"),
+    ("10", "Export CSV"),
+    ("0", "Exit"),
 ]
 
 
 def print_menu() -> None:
     print()
     print(paint("  " + "=" * 52, Color.CYAN))
-    for key, english, chinese in MENU_ITEMS:
-        label = f"  [{key}]".ljust(8) + english.ljust(20)
-        print(paint(label + chinese, Color.RESET))
+    for key, label_text in MENU_ITEMS:
+        print(paint(f"  [{key}]".ljust(8) + label_text, Color.RESET))
     print(paint("  " + "=" * 52, Color.CYAN))
 
 
@@ -515,7 +516,7 @@ def run(dishes: list[Dish], save: SaveFn) -> None:
     print_banner()
     while True:
         print_menu()
-        choice = input("  请选择: ").strip()
+        choice = input("  Select: ").strip()
 
         if choice == "1":
             show_table(dishes)
@@ -538,9 +539,9 @@ def run(dishes: list[Dish], save: SaveFn) -> None:
         elif choice == "10":
             export_csv_flow(dishes)
         elif choice == "0":
-            print(paint("\n  再见，欢迎下次光临！", Color.GREEN))
+            print(paint("\n  Goodbye!", Color.GREEN))
             return
         else:
-            error("无效选项，请输入 0~10。")
+            error("Invalid option, enter 0-10.")
 
-        input(paint("\n  按回车继续…", Color.DIM))
+        input(paint("\n  Press Enter to continue...", Color.DIM))

@@ -29,13 +29,13 @@ DATA_FILE = DATA_DIR / "dishes.json"
 # 初始数据：第一次运行（没有数据文件）时写进去，免得程序打开是空的。
 SEED_DISHES: list[dict] = [
     {"id": 1, "name": "麻婆豆腐", "category": "川菜", "price": 28, "spicy": 2,
-     "rating": 4.8, "available": True, "tags": ["下饭", "招牌"], "desc": "嫩豆腐配牛肉末，麻辣鲜香"},
+     "rating": 4.8, "available": True, "tags": ["下饭", "招牌", "tofu"], "desc": "嫩豆腐配牛肉末，麻辣鲜香"},
     {"id": 2, "name": "宫保鸡丁", "category": "川菜", "price": 32, "spicy": 2,
-     "rating": 4.6, "available": True, "tags": ["下饭", "经典"], "desc": "鸡丁、花生米、干辣椒爆炒"},
+     "rating": 4.6, "available": True, "tags": ["下饭", "经典", "chicken"], "desc": "鸡丁、花生米、干辣椒爆炒"},
     {"id": 3, "name": "回锅肉", "category": "川菜", "price": 36, "spicy": 2,
      "rating": 4.7, "available": True, "tags": ["下饭"], "desc": "五花肉配蒜苗，肥而不腻"},
     {"id": 4, "name": "白切鸡", "category": "粤菜", "price": 48, "spicy": 0,
-     "rating": 4.5, "available": True, "tags": ["清淡"], "desc": "皮爽肉滑，配姜葱蘸料"},
+     "rating": 4.5, "available": True, "tags": ["清淡", "chicken"], "desc": "皮爽肉滑，配姜葱蘸料"},
     {"id": 5, "name": "虾饺", "category": "粤菜", "price": 22, "spicy": 0,
      "rating": 4.9, "available": True, "tags": ["点心", "招牌"], "desc": "晶莹薄皮包鲜虾"},
     {"id": 6, "name": "剁椒鱼头", "category": "湘菜", "price": 68, "spicy": 3,
@@ -49,7 +49,7 @@ SEED_DISHES: list[dict] = [
     {"id": 10, "name": "提拉米苏", "category": "西餐", "price": 26, "spicy": 0,
      "rating": 4.8, "available": True, "tags": ["甜品"], "desc": "马斯卡彭奶酪配咖啡酒"},
     {"id": 11, "name": "酸梅汤", "category": "饮品", "price": 8, "spicy": 0,
-     "rating": 4.2, "available": True, "tags": ["解辣"], "desc": "冰镇乌梅山楂熬煮"},
+     "rating": 4.2, "available": True, "tags": ["解辣", "drink"], "desc": "冰镇乌梅山楂熬煮"},
 ]
 
 

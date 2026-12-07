@@ -8,3 +8,7 @@ data/dishes.json
 tests/_tmp/
 tools/
 ~$*
+video/raw/
+video/final/
+video/_work/
+video/.tmp/

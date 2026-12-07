@@ -487,23 +487,37 @@ def export_html_flow(dishes: list[Dish]) -> None:
 # ============================================================
 
 def print_banner() -> None:
-    line = "=" * 46
+    line = "=" * 52
     print()
     print(paint("  " + line, Color.CYAN))
-    print(paint("            美食管理系统  v1.1", Color.BOLD + Color.CYAN))
+    print(paint("        Food Manager  美食管理系统  v1.2", Color.BOLD + Color.CYAN))
     print(paint("  " + line, Color.CYAN))
+
+
+# 菜单数据：英文在前、中文在后。改顺序/加功能只动这里。
+MENU_ITEMS = [
+    ("1", "View all", "查看全部"),
+    ("2", "Add dish", "添加菜品"),
+    ("3", "Edit dish", "编辑菜品"),
+    ("4", "Delete dish", "删除菜品"),
+    ("5", "Search", "模糊搜索"),
+    ("6", "Filter", "组合筛选"),
+    ("7", "Sort", "排序显示"),
+    ("8", "Statistics", "统计报表"),
+    ("9", "Random pick", "随机推荐"),
+    ("10", "Export CSV", "导出 CSV"),
+    ("11", "Export report", "导出网页"),
+    ("0", "Exit", "退出"),
+]
 
 
 def print_menu() -> None:
     print()
-    print(paint("  " + "=" * 46, Color.CYAN))
-    print(paint("     [1] 查看全部      [6] 组合筛选", Color.RESET))
-    print(paint("     [2] 添加菜品      [7] 排序显示", Color.RESET))
-    print(paint("     [3] 编辑菜品      [8] 统计报表", Color.RESET))
-    print(paint("     [4] 删除菜品      [9] 随机推荐", Color.RESET))
-    print(paint("     [5] 模糊搜索      [0] 退出", Color.RESET))
-    print(paint("     [10] 导出 CSV     [11] 导出网页报表", Color.RESET))
-    print(paint("  " + "=" * 46, Color.CYAN))
+    print(paint("  " + "=" * 52, Color.CYAN))
+    for key, english, chinese in MENU_ITEMS:
+        label = f"  [{key}]".ljust(8) + english.ljust(20)
+        print(paint(label + chinese, Color.RESET))
+    print(paint("  " + "=" * 52, Color.CYAN))
 
 
 def run(dishes: list[Dish], save: SaveFn) -> None:

@@ -34,8 +34,14 @@ class TestBuildHtml(unittest.TestCase):
 
     def test_包含菜名和统计数字(self):
         self.assertIn("麻婆豆腐", self.html)
-        self.assertIn("共 3 道菜", self.html)
+        self.assertIn("3 dishes", self.html)
         self.assertIn("¥48.00", self.html)  # 三道菜的平均价
+
+    def test_是中英双语(self):
+        # 老师用英文看，页面主要文案要有英文
+        self.assertIn("Food Manager Report", self.html)
+        self.assertIn("Dishes 菜品列表", self.html)
+        self.assertIn("Available", self.html)
 
     def test_菜名里的尖括号会被转义(self):
         # 不转义的话，菜名叫 <script> 就能往页面里注入代码
@@ -46,7 +52,7 @@ class TestBuildHtml(unittest.TestCase):
 
     def test_空数据也能生成(self):
         html = report.build_html([], stats([]))
-        self.assertIn("共 0 道菜", html)
+        self.assertIn("0 dishes", html)
 
 
 class TestWriteHtml(unittest.TestCase):

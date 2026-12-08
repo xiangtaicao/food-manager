@@ -12,3 +12,7 @@ video/raw/
 video/final/
 video/_work/
 video/.tmp/
+
+# 发给队友的本地材料
+handouts/
+handouts.zip
